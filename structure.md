@@ -1,0 +1,43 @@
+# Python Project Structure
+Root: `C:\Jatinder\Projects\agentic-ai-funcapp`
+
+- **agents/**
+    - __init__.py
+    - maf_greet_agent.py
+    - registry.py
+    - workflow_names.py
+- **core/**
+    - __init__.py
+    - config.py
+    - logging_config.py
+    - security.py
+    - startup.py
+- **db/**
+    - __init__.py
+    - config.py
+    - connection.py
+    - session.py
+- function_app.py
+- list_structure.py
+- **models/**
+    - **orm/**
+        - __init__.py
+        - agent.py
+        - chat.py
+        - user.py
+    - **schemas/**
+        - __init__.py
+        - chat.py
+        - user.py
+- **repositories/**
+    - __init__.py
+    - agent_repository.py
+    - base_repository.py
+    - user_repository.py
+- **services/**
+    - __init__.py
+    - agent_provision_service.py
+    - agent_service.py
+    - azure_foundry_client.py
+    - maf_agent_service.py
+    - workflow_service.py
