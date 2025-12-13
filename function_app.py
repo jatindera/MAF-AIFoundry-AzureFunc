@@ -1,32 +1,56 @@
 import azure.functions as func
-from services.agent_service import AgentService
-import logging, json
+import logging
+import json
+
 from services.workflow_service import WorkflowService
 from maf_agents import workflow_names
 from db.session import init_db
 
 app = func.FunctionApp()
 
+# Initialize DB
 init_db()
+
 workflow_service = WorkflowService()
+
 
 @app.route(route="MyHttpTrigger", auth_level=func.AuthLevel.FUNCTION)
 async def MyHttpTrigger(req: func.HttpRequest) -> func.HttpResponse:
+    logging.info("SDS_COMPARE workflow invoked.")
 
-    workflow_name = workflow_names.COPY_REVIEW
-    prompt = "Futuristic AI"
+    # ----------------------------
+    # Read input JSON
+    # ----------------------------
+    try:
+        body = req.get_json()
+    except Exception:
+        body = {}
 
-    if not workflow_name or not prompt:
+    prompt = body.get("prompt") or "Get the weather of New Delhi"
+
+    # ----------------------------
+    # Workflow Name (HARDCODED)
+    # ----------------------------
+    workflow_name = workflow_names.SDS_COMPARE
+
+    # ----------------------------
+    # Execute SDS Workflow
+    # ----------------------------
+    try:
+        result = await workflow_service.run_workflow(workflow_name, prompt)
+    except Exception as e:
+        logging.exception("SDS workflow execution failed.")
         return func.HttpResponse(
-            json.dumps({"error": "workflow & prompt required"}),
-            status_code=400,
-            mimetype="application/json"
+            json.dumps({"error": str(e)}),
+            status_code=500,
+            mimetype="application/json",
         )
 
-    result = await workflow_service.run_workflow(workflow_name, prompt)
-
+    # ----------------------------
+    # Return Output
+    # ----------------------------
     return func.HttpResponse(
         json.dumps({"history": result}, ensure_ascii=False, indent=2),
         status_code=200,
-        mimetype="application/json"
+        mimetype="application/json",
     )
